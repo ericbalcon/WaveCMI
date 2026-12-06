@@ -149,7 +149,21 @@ jobs:
         run: |
           Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip -DestinationPath pv
-          .\pv\pluginval.exe --strictness-level 5 --verbose --validate-in-process --validate "build\WaveCMI_artefacts\Release\VST3\WaveCMI.vst3"
+          $vst = "build\WaveCMI_artefacts\Release\VST3\WaveCMI.vst3"
+          Write-Host "==== diagnostic A: in-process, no GUI tests"
+          .\pv\pluginval.exe --strictness-level 5 --skip-gui-tests --validate-in-process --validate $vst | Select-Object -Last 3
+          Write-Host "exit code A: $LASTEXITCODE"
+          Write-Host "==== diagnostic B: child process, with GUI tests"
+          .\pv\pluginval.exe --strictness-level 5 --validate $vst | Select-Object -Last 6
+          Write-Host "exit code B: $LASTEXITCODE"
+          Write-Host "==== standalone graceful close"
+          $p = Start-Process -FilePath "build\WaveCMI_artefacts\Release\Standalone\WaveCMI.exe" -PassThru
+          Start-Sleep -Seconds 12
+          $null = $p.CloseMainWindow(); Start-Sleep -Seconds 6
+          if ($p.HasExited) { Write-Host "standalone exit code: $($p.ExitCode)" } else { Write-Host "standalone did not close"; Stop-Process -Id $p.Id }
+          Write-Host "==== full test: in-process with GUI tests"
+          .\pv\pluginval.exe --strictness-level 5 --validate-in-process --validate $vst | Select-Object -Last 3
+          Write-Host "exit code: $LASTEXITCODE"
           if ($LASTEXITCODE -ne 0) { exit 1 }
       - name: Crash details
         if: failure()
