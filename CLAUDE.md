@@ -33,7 +33,7 @@ never from Web Audio (Web Audio in a WebView bypasses the DAW track and bounces)
   WaveCMI only. **Never delete the Audio Unit caches** (AudioUnitCache, com.apple.audiounits.cache,
   com.apple.audio.InfoHelper.plist) anywhere. Bump `VERSION` in CMakeLists.txt at every release instead.
 - CI must pass: universal + min OS, codesign, pkg install, auval native + Rosetta, pluginval
-  strictness 5 (VST3 + AU, Windows VST3, Linux VST3), EngineTest, HostTest.
+  strictness 5 (VST3 + AU, Windows VST3), EngineTest, HostTest. No Linux build or CI job (Eric's request).
 
 ## Tests
 - `EngineTest`: every parameter must make an audible difference; sequencer timing; extremes finite.

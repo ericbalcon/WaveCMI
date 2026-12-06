@@ -11,40 +11,19 @@ env:
   BUILD_TYPE: Release
 
 jobs:
-  # ---------------------------------------------------------------- Linux: fast tests
-  linux-tests:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v4
-      - name: Dependencies
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y libasound2-dev libwebkit2gtk-4.1-dev libgtk-3-dev libfreetype-dev libfontconfig1-dev libcurl4-openssl-dev xvfb ninja-build
-      - name: Configure
-        run: cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DWAVECMI_HOST_TEST=ON
-      - name: Build
-        run: cmake --build build --target EngineTest WaveCMI_VST3 HostTest -j4
-      - name: Engine test (every parameter audible)
-        run: ./build/EngineTest
-      - name: Host test (plugin loaded like a DAW)
-        run: xvfb-run -a ./build/HostTest_artefacts/Release/HostTest build/WaveCMI_artefacts/Release/VST3/WaveCMI.vst3
-      - name: pluginval (strictness 5)
-        run: |
-          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Linux.zip
-          unzip -q pv.zip
-          xvfb-run -a ./pluginval --strictness-level 5 --validate-in-process --validate build/WaveCMI_artefacts/Release/VST3/WaveCMI.vst3
-
   # ---------------------------------------------------------------- macOS: universal AU/VST3/app + pkg
   macos:
     runs-on: macos-15
     steps:
       - uses: actions/checkout@v4
       - name: Configure (universal, macOS 10.13)
-        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64" -DCMAKE_OSX_DEPLOYMENT_TARGET=10.13 -DWAVECMI_HOST_TEST=ON
       - name: Build
-        run: cmake --build build --config Release --target WaveCMI_AU WaveCMI_VST3 WaveCMI_Standalone EngineTest -j4
-      - name: Engine test
+        run: cmake --build build --config Release --target WaveCMI_AU WaveCMI_VST3 WaveCMI_Standalone EngineTest HostTest -j4
+      - name: Engine test (every parameter audible)
         run: ./build/EngineTest
+      - name: Host test (plugin loaded like a DAW)
+        run: ./build/HostTest_artefacts/Release/HostTest build/WaveCMI_artefacts/Release/VST3/WaveCMI.vst3
 
       - name: Check architectures and minimum macOS
         run: |
@@ -192,7 +171,7 @@ jobs:
   # ---------------------------------------------------------------- Release on tags
   release:
     if: startsWith(github.ref, 'refs/tags/v')
-    needs: [linux-tests, macos, windows]
+    needs: [macos, windows]
     runs-on: ubuntu-latest
     permissions:
       contents: write

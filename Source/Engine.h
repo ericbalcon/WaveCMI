@@ -109,7 +109,7 @@ public:
 
     void prepare(double sampleRate, int maxBlock) {
         sr = sampleRate;
-        SL.assign((size_t)std::max(maxBlock, 16), 0.f); SR.assign(SL.size(), 0.f);
+        SL.assign((size_t)std::max(maxBlock, 512), 0.f); SR.assign(SL.size(), 0.f);   // render() is called with at most 256 samples
         chN = (int)std::ceil(sr * 0.05); chL.assign(chN, 0.f); chR.assign(chN, 0.f); chW = 0; chPh = 0;
         dN = (int)std::ceil(sr * 2.1); dL.assign(dN, 0.f); dR.assign(dN, 0.f); dW = 0; dlpL = dlpR = 0;
         pN = (int)std::ceil(sr * 0.26); pB.assign(pN, 0.f); pW = 0;
@@ -199,6 +199,7 @@ public:
     double curBeat = -1;
 
     void render(float* L, float* Rr, int N) {
+        if (N > (int)SL.size()) { render(L, Rr, (int)SL.size()); render(L + SL.size(), Rr + SL.size(), N - (int)SL.size()); return; }
         std::fill(L, L + N, 0.f); std::fill(Rr, Rr + N, 0.f);
         std::fill(SL.begin(), SL.begin() + N, 0.f); std::fill(SR.begin(), SR.begin() + N, 0.f);
         const bool ser1 = g.series == 1;
