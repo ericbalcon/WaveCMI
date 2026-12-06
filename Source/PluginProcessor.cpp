@@ -2,7 +2,8 @@
 #include "PluginEditor.h"
 #include "BinaryData.h"
 
-static juce::var factoryMeta() { static juce::var m = juce::JSON::parse(juce::String::fromUTF8(BinaryData::defaults_json, BinaryData::defaults_jsonSize)); return m; }
+// parsed on demand (no static juce::var: it would be destroyed after JUCE at DLL unload)
+static juce::var factoryMeta() { return juce::JSON::parse(juce::String::fromUTF8(BinaryData::defaults_json, BinaryData::defaults_jsonSize)); }
 
 using namespace wcmi;
 
