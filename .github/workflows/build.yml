@@ -104,6 +104,14 @@ jobs:
           softwareupdate --install-rosetta --agree-to-license || true
           arch -x86_64 auval -strict -v aumu Wcmi Trpm
 
+      - name: pluginval VST3 + AU (strictness 5)
+        run: |
+          set -e
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          unzip -q pv.zip
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3
+          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/Components/WaveCMI.component
+
       - name: Standalone smoke test (editor opens, stays alive)
         run: |
           /Applications/WaveCMI.app/Contents/MacOS/WaveCMI > sa.log 2>&1 &
@@ -112,14 +120,6 @@ jobs:
           if kill -0 $PID 2>/dev/null; then echo "standalone alive after 15 s"; kill $PID; else echo "STANDALONE CRASHED"; fi
           echo "---- standalone output ----"; cat sa.log | tail -40
           screencapture -x out/standalone.png 2>/dev/null || true
-
-      - name: pluginval VST3 + AU (strictness 5)
-        run: |
-          set -e
-          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
-          unzip -q pv.zip
-          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3
-          ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/Components/WaveCMI.component
 
       - name: Crash reports
         if: failure()
@@ -158,13 +158,25 @@ jobs:
         run: cmake --build build --config Release --target WaveCMI_VST3 WaveCMI_Standalone EngineTest
       - name: Engine test
         run: build\Release\EngineTest.exe
+      - name: Standalone smoke test
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "build\WaveCMI_artefacts\Release\Standalone\WaveCMI.exe" -PassThru
+          Start-Sleep -Seconds 15
+          if ($p.HasExited) { Write-Host "STANDALONE EXITED with code $($p.ExitCode)" } else { Write-Host "standalone alive after 15 s"; Stop-Process -Id $p.Id }
+          Get-Content "$env:USERPROFILE\Documents\TripperMusic\WaveCMI\ui-errors.txt" -ErrorAction SilentlyContinue
       - name: pluginval VST3 (strictness 5)
         shell: pwsh
         run: |
           Invoke-WebRequest -Uri https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_Windows.zip -OutFile pv.zip
           Expand-Archive pv.zip -DestinationPath pv
-          .\pv\pluginval.exe --strictness-level 5 --validate-in-process --validate "build\WaveCMI_artefacts\Release\VST3\WaveCMI.vst3"
+          .\pv\pluginval.exe --strictness-level 5 --verbose --validate-in-process --validate "build\WaveCMI_artefacts\Release\VST3\WaveCMI.vst3"
           if ($LASTEXITCODE -ne 0) { exit 1 }
+      - name: Crash details
+        if: failure()
+        shell: pwsh
+        run: |
+          Get-WinEvent -LogName Application -MaxEvents 30 | Where-Object { $_.Id -eq 1000 -or $_.Id -eq 1026 } | Select-Object -First 4 | Format-List TimeCreated, Message
       - name: Package
         shell: pwsh
         run: |
