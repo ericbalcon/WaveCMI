@@ -17,9 +17,9 @@
 html{-webkit-tap-highlight-color:transparent}
 svg,img{-webkit-user-drag:none}
 body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#46433b,#121110 70%);font-family:"Helvetica Neue",Arial,sans-serif;display:flex;justify-content:center;padding:20px;user-select:none;-webkit-user-select:none;color:#2b251c}
-#rig{width:1240px}
+#rig{width:1560px;flex:none}
 .beige{background:linear-gradient(180deg,#e7e0cd,#d3cab2 70%,#c4ba9f);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 2px 0 #f7f2e4,inset 0 -3px 0 #a4997c}
-.row1{display:flex;align-items:flex-end}
+.row1{display:flex;align-items:stretch}
 .row1>*+*{margin-left:20px}
 .monitor{border-radius:22px;padding:22px 22px 30px;position:relative}
 .glass{position:relative;border-radius:34px/28px;overflow:hidden;background:#021208;box-shadow:inset 0 0 50px #000,0 0 0 5px #23221d,0 0 0 9px #8d846d}
@@ -51,28 +51,30 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#46
 .card{height:46px;border-radius:2px;background:linear-gradient(90deg,#1d4a2a,#2c6a3c 40%,#1d4a2a);position:relative;box-shadow:0 0 0 1px #0a1a0f}
 .card .led{position:absolute;left:50%;top:6px;margin-left:-5.5px}
 .card s{position:absolute;bottom:3px;left:0;right:0;text-align:center;font-size:8px;color:#bfe9cb;text-decoration:none;font-weight:700}
-.pwr{display:flex;justify-content:space-between;align-items:center}
-.kunit{margin-top:22px;border-radius:12px;padding:14px 16px 16px;display:flex}
+.pwr{display:flex;justify-content:space-between;align-items:center;margin-top:auto!important}
+.kunit{margin-top:20px;border-radius:12px;padding:14px 16px 16px;display:flex}
+.lhbox{flex:1;border-radius:12px;padding:16px;display:flex;flex-direction:column;align-items:stretch}
+.lhbox .ttl{font-size:9px;letter-spacing:2px;font-weight:800;color:#5b5140;margin-bottom:10px;text-align:center}
 .kunit>*+*{margin-left:16px}
-.lh{flex:none;background:#2a2722;border-radius:8px;padding:10px;box-shadow:inset 0 2px 6px #000;display:flex}
-.lh>*+*{margin-left:12px}
+.lh{flex:1;background:#2a2722;border-radius:8px;padding:16px 10px;box-shadow:inset 0 2px 6px #000;display:flex;flex-direction:column;align-items:center;justify-content:space-around}
+.lh>*+*{margin-top:18px}
 .sliders{display:flex}
-.sliders>*+*{margin-left:12px}
+.sliders>*+*{margin-left:22px}
 .sl{display:flex;flex-direction:column;align-items:center}
-.sl .slot{position:relative;width:26px;height:118px;cursor:ns-resize;touch-action:none;margin-bottom:4px}
+.sl .slot{position:relative;width:26px;height:150px;cursor:ns-resize;touch-action:none;margin-bottom:4px}
 .sl .slot::before{content:"";position:absolute;left:11px;top:4px;bottom:4px;width:4px;background:#0c0b09;border-radius:2px;box-shadow:inset 0 1px 2px #000}
 .sl .cap{position:absolute;left:0;width:26px;height:16px;border-radius:3px;background:repeating-linear-gradient(0deg,#3c3933 0 2px,#24221e 2px 4px);box-shadow:0 3px 4px rgba(0,0,0,.7),inset 0 1px 0 #5a564e}
 .sl .cap::after{content:"";position:absolute;left:3px;right:3px;top:7px;height:2px;background:#e8e0c9}
 .sl span,.sw span{font-size:9px;font-weight:800;color:#b5aa8e;letter-spacing:1px}
-.sws{display:flex;flex-direction:column}
-.sws>*+*{margin-top:8px}
+.sws{display:flex;flex-direction:row}
+.sws>*+*{margin-left:26px}
 .sw{display:flex;flex-direction:column;align-items:center}
 .sw button{width:30px;height:24px;border:none;border-radius:4px;background:linear-gradient(#efe8d6,#c9bfa4);box-shadow:0 3px 0 #7d735c;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:3px}
 .sw button:active{transform:translateY(2px);box-shadow:0 1px 0 #7d735c}
-.pad{display:grid;grid-template-columns:repeat(3,24px);grid-gap:4px;gap:4px;align-content:start;flex:none}
-.pad button{height:20px;border:none;border-radius:3px;background:linear-gradient(#efe8d6,#cfc5ab);font-size:10px;font-weight:800;color:#3b3226;cursor:pointer;box-shadow:0 2px 0 #7d735c;padding:0}
+.pad{display:grid;grid-template-columns:repeat(3,40px);grid-gap:4px;gap:4px;align-content:start;flex:none}
+.pad button{height:26px;border:none;border-radius:3px;background:linear-gradient(#efe8d6,#cfc5ab);font-size:10px;font-weight:800;color:#3b3226;cursor:pointer;box-shadow:0 2px 0 #7d735c;padding:0}
 .pad button:active{transform:translateY(1px)}
-#kbd{position:relative;flex:1;height:150px;background:#1c1a16;border-radius:6px;box-shadow:inset 0 3px 8px #000}
+#kbd{position:relative;flex:1;height:172px;background:#1c1a16;border-radius:6px;box-shadow:inset 0 3px 8px #000}
 .wk,.bk{position:absolute;border-radius:0 0 4px 4px;cursor:pointer}
 .wk{background:linear-gradient(#fbf8ef,#e5ddc9);border:1px solid #8f8670;box-shadow:inset 0 -6px 0 #d1c8ae}
 .wk.on{background:linear-gradient(#c9f5d6,#9fe2b4)}
@@ -84,11 +86,6 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#46
 <body>
 <div id="rig">
   <div class="row1">
-    <div class="monitor beige">
-      <div class="glass"><canvas id="crt" width="880" height="540"></canvas></div>
-      <div class="mlabel">GRAPHICS TERMINAL &#xb7; LIGHT PEN</div>
-      <div class="pen"><i></i><b></b></div>
-    </div>
     <div class="main beige">
       <div class="plate"><h1>Wave<b>CMI</b></h1><span>COMPUTER MUSICAL INSTRUMENT</span></div>
       <div class="drive" id="drv0"><div class="lbl">DRIVE 0 &#xb7; SYSTEM</div><div class="slot"></div><div class="leds"><div class="led" id="d0led"></div><span class="lbl">BUSY</span></div><div class="lever"></div></div>
@@ -98,13 +95,21 @@ body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 15%,#46
       <div class="cards"><div class="lbl">CHANNEL CARDS</div><div class="cardrow" id="cards"></div></div>
       <div class="pwr"><div class="leds"><div class="led g" id="midiLed"></div><span class="lbl">MIDI</span></div><div class="leds"><div class="led" id="pwrLed"></div><span class="lbl">POWER</span></div></div>
     </div>
+    <div class="monitor beige">
+      <div class="glass"><canvas id="crt" width="880" height="540"></canvas></div>
+      <div class="mlabel">GRAPHICS TERMINAL &#xb7; LIGHT PEN</div>
+      <div class="pen"><i></i><b></b></div>
+    </div>
+    <div class="lhbox beige">
+      <div class="ttl">LEFT-HAND CONTROLS</div>
+      <div class="lh">
+        <div class="sliders" id="sliders"></div>
+        <div class="sws" id="switches"></div>
+        <div class="pad" id="pad"></div>
+      </div>
+    </div>
   </div>
   <div class="kunit beige">
-    <div class="lh">
-      <div class="sliders" id="sliders"></div>
-      <div class="sws" id="switches"></div>
-      <div class="pad" id="pad"></div>
-    </div>
     <div id="kbd"></div>
   </div>
   <div class="foot"><span>WAVECMI &#xb7; ERIC TRIPPER</span><span>8 REGISTERS &#xb7; 8 BIT &#xb7; TIME SYNTHESIS &#xb7; PAGE R</span></div>
@@ -930,7 +935,7 @@ function exportInst(){if(PLUGIN){emit('exportFile',{name:INST.name||'UNTITLED',d
 var cardsEl=document.getElementById('cards');for(var ci=0;ci<8;ci++){var cd=document.createElement('div');cd.className='card';cd.innerHTML='<div class="led g"></div><s>'+(ci+1)+'</s>';cardsEl.appendChild(cd);cardLeds.push(cd.querySelector('.led'))}
 var slEl=document.getElementById('sliders'),slDraw=[];
 G.sl.forEach(function(v,i){var d=document.createElement('div');d.className='sl';d.innerHTML='<div class="slot"><div class="cap"></div></div><span>'+(i+1)+'</span>';slEl.appendChild(d);
-  var slot=d.querySelector('.slot'),cap=d.querySelector('.cap');var draw=function(){cap.style.top=(4+(1-G.sl[i])*(118-24))+'px'};draw();slDraw.push(draw);
+  var slot=d.querySelector('.slot'),cap=d.querySelector('.cap');var draw=function(){cap.style.top=(4+(1-G.sl[i])*(150-24))+'px'};draw();slDraw.push(draw);
   var setY=function(e){var r=slot.getBoundingClientRect();G.sl[i]=Math.min(1,Math.max(0,1-(e.clientY-r.top-12)/(r.height-24)));draw();sendG()};
   slot.addEventListener('pointerdown',function(e){slot.setPointerCapture(e.pointerId);power();setY(e)});slot.addEventListener('pointermove',function(e){if(slot.hasPointerCapture(e.pointerId))setY(e)});
   slot.addEventListener('dblclick',function(){G.sl[i]=i===0?0:1;draw();sendG()})});
@@ -948,8 +953,8 @@ document.getElementById('drv0').onclick=function(){var l=document.getElementById
 var kbd=document.getElementById('kbd'),LO=24,HI=96,keyEls={};
 function buildKbd(){kbd.innerHTML='';var whites=[],n;for(n=LO;n<=HI;n++)if([1,3,6,8,10].indexOf(n%12)<0)whites.push(n);var cw=kbd.clientWidth||946,Wk=(cw-8)/whites.length,wi=0;
   for(n=LO;n<=HI;n++){var blk=[1,3,6,8,10].indexOf(n%12)>=0,d=document.createElement('div');d.className=blk?'bk':'wk';
-    if(blk){d.style.left=(4+wi*Wk-Wk*0.32)+'px';d.style.width=(Wk*0.64)+'px';d.style.top='4px';d.style.height='88px'}
-    else{d.style.left=(4+wi*Wk)+'px';d.style.width=(Wk-1)+'px';d.style.top='4px';d.style.height='142px';wi++}
+    if(blk){d.style.left=(4+wi*Wk-Wk*0.32)+'px';d.style.width=(Wk*0.64)+'px';d.style.top='4px';d.style.height='104px'}
+    else{d.style.left=(4+wi*Wk)+'px';d.style.width=(Wk-1)+'px';d.style.top='4px';d.style.height='164px';wi++}
     d.dataset.n=n;keyEls[n]=d;kbd.appendChild(d)}}
 buildKbd();
 var mouseNote=null;function velE(e,el){var r=el.getBoundingClientRect();return Math.min(1,Math.max(0.15,(e.clientY-r.top)/r.height))}
@@ -1001,7 +1006,7 @@ window.addEventListener('dragover',function(e){e.preventDefault()});window.addEv
 
 if(PLUGIN){
   document.body.style.padding='0';document.body.style.overflow='hidden';var rig=document.getElementById('rig');rig.style.transformOrigin='0 0';rig.style.position='absolute';rig.style.left='20px';rig.style.top='20px';
-  var lastFit='';var fit=function(){var w=window.innerWidth,h=window.innerHeight;if(w>0&&h>0){var sc=Math.min(w/1280,h/1100);if(sc<0.2)sc=0.2;var k=sc.toFixed(4);if(k!==lastFit){lastFit=k;rig.style.transform='scale('+k+')';rig.style.left=(20*sc)+'px';rig.style.top=(20*sc)+'px'}}requestAnimationFrame(fit)};fit();
+  var lastFit='';var fit=function(){var w=window.innerWidth,h=window.innerHeight;if(w>0&&h>0){var sc=Math.min(w/1600,h/900);if(sc<0.2)sc=0.2;var k=sc.toFixed(4);if(k!==lastFit){lastFit=k;rig.style.transform='scale('+k+')';rig.style.left=(20*sc)+'px';rig.style.top=(20*sc)+'px'}}requestAnimationFrame(fit)};fit();
   listen('restore',function(v){UISCALE=+(v&&v.scale)||0;var ui=v&&v.ui;restored=true;
     if(ui){try{applySnapshot(JSON.parse(ui))}catch(e){say('STATE ERROR')}}
     else{for(var i=0;i<8;i++)sendReg(i);sendG();sendFx();pushSeq();scheduleState()}

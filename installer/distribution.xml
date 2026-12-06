@@ -1,16 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="1">
   <title>WaveCMI</title>
-  <organization>com.trippermusic</organization>
+  <organization>com.erictripper</organization>
   <options customize="allow" require-scripts="false" hostArchitectures="x86_64,arm64"/>
   <allowed-os-versions><os-version min="10.13"/></allowed-os-versions>
   <choices-outline>
     <line choice="au"/><line choice="vst3"/><line choice="app"/>
   </choices-outline>
-  <choice id="au" title="Audio Unit (Logic, GarageBand...)"><pkg-ref id="com.trippermusic.wavecmi.au"/></choice>
-  <choice id="vst3" title="VST3"><pkg-ref id="com.trippermusic.wavecmi.vst3"/></choice>
-  <choice id="app" title="Standalone application"><pkg-ref id="com.trippermusic.wavecmi.app"/></choice>
-  <pkg-ref id="com.trippermusic.wavecmi.au">au.pkg</pkg-ref>
-  <pkg-ref id="com.trippermusic.wavecmi.vst3">vst3.pkg</pkg-ref>
-  <pkg-ref id="com.trippermusic.wavecmi.app">app.pkg</pkg-ref>
+  <choice id="au" title="Audio Unit (Logic, GarageBand...)"><pkg-ref id="com.erictripper.wavecmi.au"/></choice>
+  <choice id="vst3" title="VST3"><pkg-ref id="com.erictripper.wavecmi.vst3"/></choice>
+  <choice id="app" title="Standalone application"><pkg-ref id="com.erictripper.wavecmi.app"/></choice>
+  <pkg-ref id="com.erictripper.wavecmi.au">au.pkg</pkg-ref>
+  <pkg-ref id="com.erictripper.wavecmi.vst3">vst3.pkg</pkg-ref>
+  <pkg-ref id="com.erictripper.wavecmi.app">app.pkg</pkg-ref>
 </installer-gui-script>

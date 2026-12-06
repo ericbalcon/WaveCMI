@@ -62,9 +62,9 @@ jobs:
             pkgbuild --analyze --root pkg/$C pkg/$C.plist
             /usr/libexec/PlistBuddy -c "Add :0:BundleIsRelocatable bool false" pkg/$C.plist 2>/dev/null || /usr/libexec/PlistBuddy -c "Set :0:BundleIsRelocatable false" pkg/$C.plist
           done
-          pkgbuild --root pkg/au --component-plist pkg/au.plist --identifier com.trippermusic.wavecmi.au --version $VER --install-location /Library/Audio/Plug-Ins/Components --scripts pkg/scripts pkg/au.pkg
-          pkgbuild --root pkg/vst3 --component-plist pkg/vst3.plist --identifier com.trippermusic.wavecmi.vst3 --version $VER --install-location /Library/Audio/Plug-Ins/VST3 pkg/vst3.pkg
-          pkgbuild --root pkg/app --component-plist pkg/app.plist --identifier com.trippermusic.wavecmi.app --version $VER --install-location /Applications pkg/app.pkg
+          pkgbuild --root pkg/au --component-plist pkg/au.plist --identifier com.erictripper.wavecmi.au --version $VER --install-location /Library/Audio/Plug-Ins/Components --scripts pkg/scripts pkg/au.pkg
+          pkgbuild --root pkg/vst3 --component-plist pkg/vst3.plist --identifier com.erictripper.wavecmi.vst3 --version $VER --install-location /Library/Audio/Plug-Ins/VST3 pkg/vst3.pkg
+          pkgbuild --root pkg/app --component-plist pkg/app.plist --identifier com.erictripper.wavecmi.app --version $VER --install-location /Applications pkg/app.pkg
           productbuild --distribution installer/distribution.xml --package-path pkg "out/WaveCMI-$VER-macOS.pkg"
           ls -la out
 

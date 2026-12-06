@@ -1,7 +1,6 @@
 # WaveCMI
 
-A computer musical instrument in the spirit of the early-1980s sampling workstations, by Eric Tripper
-(TripperMusic). VST3 / AU / Standalone, built with JUCE 8; the interface is the green monitor with
+A computer musical instrument in the spirit of the early-1980s sampling workstations, by Eric Tripper. VST3 / AU / Standalone, built with JUCE 8; the interface is the green monitor with
 light pen, the mainframe, the music keyboard and the left-hand controls.
 
 - 8 registers, 8-bit variable-rate playback, tracking filters, Series I / Series II character

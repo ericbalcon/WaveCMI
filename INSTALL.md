@@ -6,7 +6,7 @@
    - macOS 15 or later: if it is blocked, System Settings > Privacy & Security > Open Anyway.
 2. The installer puts the Audio Unit in `/Library/Audio/Plug-Ins/Components`, the VST3 in
    `/Library/Audio/Plug-Ins/VST3` and the app in `/Applications`.
-3. In Logic, WaveCMI appears under AU Instruments > TripperMusic. If it does not show up:
+3. In Logic, WaveCMI appears under AU Instruments > Eric Tripper. If it does not show up:
    Logic > Settings > Plug-in Manager > select WaveCMI > Reset & Rescan Selection.
    (Do not reset the whole Audio Unit cache: only WaveCMI needs rescanning.)
 4. Manual copy instead of the installer: `xattr -dr com.apple.quarantine <path to the plugin>`.

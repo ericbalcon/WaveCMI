@@ -6,7 +6,7 @@ if(APPLE AND NOT CMAKE_OSX_ARCHITECTURES)
   set(CMAKE_OSX_ARCHITECTURES "arm64;x86_64" CACHE STRING "" FORCE)
 endif()
 
-project(WaveCMI VERSION 1.0.0 LANGUAGES C CXX)
+project(WaveCMI VERSION 1.0.1 LANGUAGES C CXX)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
@@ -32,9 +32,9 @@ else()
 endif()
 
 juce_add_plugin(WaveCMI
-  COMPANY_NAME "TripperMusic"
+  COMPANY_NAME "Eric Tripper"
   COMPANY_WEBSITE "https://erictrippermusic.com"
-  BUNDLE_ID com.trippermusic.wavecmi
+  BUNDLE_ID com.erictripper.wavecmi
   PLUGIN_MANUFACTURER_CODE Trpm
   PLUGIN_CODE Wcmi
   FORMATS AU VST3 Standalone

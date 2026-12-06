@@ -1,6 +1,6 @@
 # WaveCMI — rules for working on this repository
 
-WaveCMI is Eric Tripper's (TripperMusic) recreation of an early-1980s computer musical
+WaveCMI is Eric Tripper's recreation of an early-1980s computer musical
 instrument (Series I/II character). The HTML in `ui/index.html` is both a standalone browser
 instrument and the plugin UI. The plugin's sound comes from the native engine (`Source/Engine.h`),
 never from Web Audio (Web Audio in a WebView bypasses the DAW track and bounces).
@@ -28,7 +28,9 @@ never from Web Audio (Web Audio in a WebView bypasses the DAW track and bounces)
   `Array.prototype.at`, `structuredClone`, `?.`/`??`, no flex `gap`, no `alert/confirm/prompt`.
   The page script is wrapped in `(function(){ ... })();` — never a bare `{ }` block.
 - Keep the HTML pure ASCII (non-ASCII characters were shown as mojibake by the Linux WebView).
-- AU: `aumu`, PLUGIN_CODE `Wcmi`, MANUFACTURER `Trpm` — never change them after release.
+- Vendor name shown in DAWs: "Eric Tripper" (never TripperMusic). AU: `aumu`, PLUGIN_CODE `Wcmi`,
+  MANUFACTURER `Trpm` — never change them after release.
+- Editor is 16:9: 1600x900 base (scales 100/85/70 %); the UI rig is 1560 wide and fits 1600x900.
 - Installer: `.pkg` only. postinstall kills AudioComponentRegistrar and removes old copies of
   WaveCMI only. **Never delete the Audio Unit caches** (AudioUnitCache, com.apple.audiounits.cache,
   com.apple.audio.InfoHelper.plist) anywhere. Bump `VERSION` in CMakeLists.txt at every release instead.

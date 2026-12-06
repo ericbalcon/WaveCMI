@@ -9,7 +9,7 @@ public:
     void resized() override;
     void paint(juce::Graphics& g) override { g.fillAll(juce::Colour(0xff151411)); }
 
-    static constexpr int baseW = 1280, baseH = 1100;
+    static constexpr int baseW = 1600, baseH = 900;   // 16:9
 
 private:
     WaveCMIProcessor& proc;
