@@ -83,11 +83,21 @@ jobs:
           softwareupdate --install-rosetta --agree-to-license || true
           arch -x86_64 auval -strict -v aumu Wcmi Trpm
 
+      - name: Editor crash hunt (pluginval under lldb, 4 fresh runs)
+        continue-on-error: true
+        run: |
+          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
+          unzip -q pv.zip
+          for i in 1 2 3 4; do
+            echo "==== run $i"
+            lldb --batch -o "settings set target.process.stop-on-exec false" -o "process handle SIGABRT -s true -p false" -o "run" -k "bt 40" -k "quit 1" -- ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --skip-gui-tests false --validate /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3 > lldb_$i.log 2>&1
+            grep -E "SUCCESS|FAILED|stop reason|frame #" lldb_$i.log | head -45
+          done
+
       - name: pluginval VST3 + AU (strictness 5)
         run: |
           set -e
-          curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip
-          unzip -q pv.zip
+          [ -d pluginval.app ] || { curl -sSL -o pv.zip https://github.com/Tracktion/pluginval/releases/download/v1.0.4/pluginval_macOS.zip; unzip -q pv.zip; }
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/Components/WaveCMI.component
 
