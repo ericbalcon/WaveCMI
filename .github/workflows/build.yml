@@ -104,6 +104,15 @@ jobs:
           softwareupdate --install-rosetta --agree-to-license || true
           arch -x86_64 auval -strict -v aumu Wcmi Trpm
 
+      - name: Standalone smoke test (editor opens, stays alive)
+        run: |
+          /Applications/WaveCMI.app/Contents/MacOS/WaveCMI > sa.log 2>&1 &
+          PID=$!
+          sleep 15
+          if kill -0 $PID 2>/dev/null; then echo "standalone alive after 15 s"; kill $PID; else echo "STANDALONE CRASHED"; fi
+          echo "---- standalone output ----"; cat sa.log | tail -40
+          screencapture -x out/standalone.png 2>/dev/null || true
+
       - name: pluginval VST3 + AU (strictness 5)
         run: |
           set -e
@@ -111,6 +120,12 @@ jobs:
           unzip -q pv.zip
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3
           ./pluginval.app/Contents/MacOS/pluginval --strictness-level 5 --validate-in-process --validate /Library/Audio/Plug-Ins/Components/WaveCMI.component
+
+      - name: Crash reports
+        if: failure()
+        run: |
+          ls -la ~/Library/Logs/DiagnosticReports/ 2>/dev/null | tail -20
+          for f in $(ls -t ~/Library/Logs/DiagnosticReports/*.ips 2>/dev/null | head -3); do echo "==== $f"; head -c 12000 "$f"; echo; done
 
       - name: Screenshot of the installed standalone + UI error log
         if: always()
@@ -138,7 +153,7 @@ jobs:
         run: nuget install Microsoft.Web.WebView2 -Version 1.0.1901.177 -OutputDirectory "$env:GITHUB_WORKSPACE\nuget"
       - name: Configure
         shell: pwsh
-        run: cmake -B build -G "Visual Studio 17 2022" -A x64 "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$env:GITHUB_WORKSPACE\nuget"
+        run: cmake -B build -A x64 "-DJUCE_WEBVIEW2_PACKAGE_LOCATION=$env:GITHUB_WORKSPACE\nuget"
       - name: Build
         run: cmake --build build --config Release --target WaveCMI_VST3 WaveCMI_Standalone EngineTest
       - name: Engine test
