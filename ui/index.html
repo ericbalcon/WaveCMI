@@ -548,7 +548,7 @@ function page1(){header('1  INDEX');T('WAVECMI  COMPUTER MUSICAL INSTRUMENT',0,2
 var diskSel=-1,p2view=0,instSel=-1;
 function page2(){header('2  DISK CONTROL');T(' VOICE FILES ',0,2,{inv:p2view===0,hit:{act:function(){p2view=0}}});T(' INSTRUMENT FILES ',15,2,{inv:p2view===1,hit:{act:function(){p2view=1;refreshInst()}}});T(' LIBRARY ',35,2,{inv:p2view===2,hit:{act:function(){p2view=2;if(!LIB.asked)libScan()}}});
   if(p2view===1)return page2inst();if(p2view===2)return page2lib();
-  T('REGISTERS',46,2,{dim:true});
+  T('REGISTERS',46,3.2,{dim:true});
   DISK.forEach(function(d,i){if(i>18)return;var len=(d.data.length/d.sr).toFixed(2);T((String(i+1).padStart(2)+' '+(d.name+(d.syn?'.SY':'.VC')).padEnd(14)+len.padStart(6)+'S'),0,4+i,{inv:diskSel===i,hit:{act:function(){diskSel=diskSel===i?-1:i}}})});
   if(DISK.length>19)T('+'+(DISK.length-19)+' MORE',0,23,{dim:true});
   for(var i=0;i<8;i++)(function(i){var R=REG[i],nm=R.disk>=0?DISK[R.disk].name:'--------';
@@ -570,7 +570,7 @@ function libImport(){if(PLUGIN){LIB.busy=true;emit('libImport',{})}else dfileIn.
 function libFiles(){var c=LIB.cats[LIB.cat];return c?c.files:[]}
 function libScroll(d){var n=libFiles().length;LIB.top=Math.max(0,Math.min(Math.max(0,n-LIBROWS),LIB.top+d))}
 async function libLoad(ci,fi){var c=LIB.cats[ci];if(!c)return;var f=c.files[fi];if(PLUGIN){emit('libLoad',{cat:c.name,file:f});say('LOADING '+f.toUpperCase().slice(0,24));return}
-  var file=LIB.src[c.name+'/'+f];if(!file)return;try{var buf=await decodeFile(file),n=buf.length,m=new Float32Array(n);for(var ch=0;ch<buf.numberOfChannels;ch++){var d=buf.getChannelData(ch);for(var i=0;i<n;i++)m[i]+=d[i]/buf.numberOfChannels}norm(m);await power();addVoice(f,m,buf.sampleRate,true)}catch(e){say('CANNOT READ '+f.toUpperCase().slice(0,20))}}
+  var file=LIB.src[c.name+'/'+f];if(!file)return;if(file.b64){var bs=atob(file.b64),u8=new Uint8Array(bs.length);for(var q=0;q<bs.length;q++)u8[q]=bs.charCodeAt(q);file={arrayBuffer:function(){return Promise.resolve(u8.buffer)}}}try{var buf=await decodeFile(file),n=buf.length,m=new Float32Array(n);for(var ch=0;ch<buf.numberOfChannels;ch++){var d=buf.getChannelData(ch);for(var i=0;i<n;i++)m[i]+=d[i]/buf.numberOfChannels}norm(m);await power();addVoice(f,m,buf.sampleRate,true)}catch(e){say('CANNOT READ '+f.toUpperCase().slice(0,20))}}
 function page2lib(){var cats=LIB.cats,files=libFiles(),i;
   T('CATEGORY',0,4,{dim:true});T('SOUNDS',26,4,{dim:true});
   if(!cats.length){T(LIB.busy?'READING THE LIBRARY...':'THE LIBRARY IS EMPTY.',0,6);
@@ -579,7 +579,7 @@ function page2lib(){var cats=LIB.cats,files=libFiles(),i;
   cats.forEach(function(c,k){if(k>=LIBROWS)return;T((c.name.toUpperCase().slice(0,19).padEnd(19)+' '+String(c.files.length).padStart(3)).padEnd(24),0,5+k,{inv:k===LIB.cat,hit:{act:function(){LIB.cat=k;LIB.top=0}}})});
   for(i=0;i<LIBROWS;i++)(function(i){var fi=LIB.top+i;if(fi>=files.length)return;var nm=files[fi].replace(/\.[^.]+$/,'').toUpperCase().slice(0,26);T(nm.padEnd(27),26,5+i,{hit:{act:function(){libLoad(LIB.cat,fi)}}})})(i);
   if(files.length>LIBROWS){T('[ UP ]',26,23.4,{hit:{act:function(){libScroll(-LIBROWS)}}});T('[ DOWN ]',34,23.4,{hit:{act:function(){libScroll(LIBROWS)}}});T((LIB.top+1)+'-'+Math.min(files.length,LIB.top+LIBROWS)+' OF '+files.length,44,23.4,{dim:true})}
-  T('[ IMPORT FOLDER ]',58,5,{hit:{act:function(){libImport()}}});
+  T('[ IMPORT FOLDER ]',58,5,{hit:{act:function(){libImport()}}});if(LIB.builtin)T('BUILT-IN LIBRARY',58,7,{dim:true});
   if(PLUGIN){T('[ OPEN FOLDER ]',58,7,{hit:{act:function(){emit('libOpen',{})}}});T('[ RESCAN ]',58,9,{hit:{act:function(){libScan()}}})}
   T('CLICK A SOUND: IT LOADS',58,12,{dim:true});T('INTO REGISTER '+RL[cur]+', SWITCHES',58,13,{dim:true});T('ITS KEYBOARD ON AND READS',58,14,{dim:true});T('THE ROOT KEY FROM THE NAME',58,15,{dim:true});T('(E.G. BRASS1C4 = C4).',58,16,{dim:true});
   T('REGISTER',58,18,{dim:true});for(var r=0;r<8;r++)(function(r){T(RL[r],67+r*1.5,18,{inv:r===cur,hit:{act:function(){cur=r;landDirty=true}}})})(r);
@@ -1029,6 +1029,7 @@ async function loadFiles(files){var last=-1;
 function importInstFile(f){f.text().then(function(t){var o=JSON.parse(t);applySnapshot(o);say('IMPORTED '+(o.name||''))}).catch(function(){say('NOT A WAVECMI INSTRUMENT FILE')})}
 fileIn.onchange=function(e){loadFiles([].slice.call(e.target.files));fileIn.value=''};
 var dfileIn=document.getElementById('dfile');
+(function(){var E=window.WAVECMI_LIB;if(PLUGIN||!E||!E.cats)return;var src={},cats=E.cats.map(function(c){c.files.forEach(function(n,i){src[c.name+'/'+n]={b64:c.data[i]}});return{name:c.name,files:c.files.slice()}});LIB.src=src;libSet(cats,'');LIB.asked=true;LIB.builtin=true})();
 dfileIn.onchange=function(e){var fl=[].slice.call(e.target.files),map={},src={};fl.forEach(function(f){var rp=(f.webkitRelativePath||f.name).split('/');if(rp.some(function(x){return x.charAt(0)==='.'||x.indexOf('__')===0}))return;if(!/\.(wav|aif|aiff|flac|mp3|ogg|m4a|caf)$/i.test(f.name))return;
     var cat=rp.length>=3?rp[1]:(rp.length===2?rp[0]:'GENERAL');(map[cat]=map[cat]||[]).push(f.name);src[cat+'/'+f.name]=f});
   var cats=Object.keys(map).sort().map(function(k){return{name:k,files:map[k].sort()}});LIB.src=src;libSet(cats,'');LIB.asked=true;dfileIn.value='';say(cats.length?('LIBRARY: '+Object.keys(src).length+' SOUNDS'):'NO AUDIO FILES IN THAT FOLDER')};
@@ -1061,7 +1062,7 @@ requestAnimationFrame(frame);
 /* ============================================================
    TEST HOOK
    ============================================================ */
-window.__cmi={REG:REG,G:G,DISK:DISK,SEQ:SEQ,CT:CT,goPage:goPage,get page(){return page},get cur(){return cur},set cur(v){cur=v},runCmd:runCmd,engineG:engineG,compileR:compileR,compileC:compileC,
+window.__libLoad=libLoad;window.__cmi={REG:REG,G:G,DISK:DISK,SEQ:SEQ,CT:CT,goPage:goPage,get page(){return page},get cur(){return cur},set cur(v){cur=v},runCmd:runCmd,engineG:engineG,compileR:compileR,compileC:compileC,
   snapshot:snapshot,applySnapshot:applySnapshot,factoryState:factoryState,loadInstrument:loadInstrument,ensureSyn:ensureSyn,buildSyn:buildSyn,genSegments:genSegments,applyProfile:applyProfile,analyse:analyse,get FX(){return FX},PLUGIN:PLUGIN,addWorklet:addWorklet,INST:INST,STORE:STORE,setVs:function(v){S.vs=v},DV:DV,get DLG(){return DLG}};
 window.__renderTest=async function(rp,gOver,opt){rp=rp||{};gOver=gOver||{};opt=opt||{};
   var sr=44100,dur=opt.dur||1.5,ri=opt.reg!==undefined?opt.reg:0;
