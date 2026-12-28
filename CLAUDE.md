@@ -19,7 +19,10 @@ never from Web Audio (Web Audio in a WebView bypasses the DAW track and bounces)
   register's PCM, the sequencer events and the UI JSON, so a project plays without opening the editor.
 - `resources/`: factory register audio, so a fresh instance plays before the editor is opened.
 - Presets: `Documents/TripperMusic/WaveCMI/Presets/<name>.cmi` (JSON). Sample library: `Documents/TripperMusic/WaveCMI/Library/<category>/*.wav`
-  (Page 2 > LIBRARY; [ IMPORT FOLDER ] copies a folder in). Never commit third-party samples to this public repo. UI errors are appended to
+  (Page 2 > LIBRARY; [ IMPORT FOLDER ] copies a folder in). Never commit third-party samples to this public repo.
+  A built-in library is also read from `/Library/Application Support/Eric Tripper/WaveCMI/Library` (Windows:
+  ProgramData). The private repo ericbalcon/wavecmi2 is the same code plus `library/` (installed by the pkg)
+  and a manual-only workflow trigger; keep both repos' code identical. UI errors are appended to
   `Documents/TripperMusic/WaveCMI/ui-errors.txt`.
 
 ## macOS / AU checklist (Eric's Mac: Intel, macOS Catalina 10.15.7)

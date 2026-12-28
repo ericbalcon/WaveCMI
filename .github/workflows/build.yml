@@ -65,7 +65,13 @@ jobs:
           pkgbuild --root pkg/au --component-plist pkg/au.plist --identifier com.erictripper.wavecmi.au --version $VER --install-location /Library/Audio/Plug-Ins/Components --scripts pkg/scripts pkg/au.pkg
           pkgbuild --root pkg/vst3 --component-plist pkg/vst3.plist --identifier com.erictripper.wavecmi.vst3 --version $VER --install-location /Library/Audio/Plug-Ins/VST3 pkg/vst3.pkg
           pkgbuild --root pkg/app --component-plist pkg/app.plist --identifier com.erictripper.wavecmi.app --version $VER --install-location /Applications pkg/app.pkg
-          productbuild --distribution installer/distribution.xml --package-path pkg "out/WaveCMI-$VER-macOS.pkg"
+          DIST=installer/distribution.xml
+          if [ -d library ]; then
+            mkdir -p pkg/lib && cp -R library/. pkg/lib/
+            pkgbuild --root pkg/lib --identifier com.erictripper.wavecmi.library --version $VER --install-location "/Library/Application Support/Eric Tripper/WaveCMI/Library" pkg/lib.pkg
+            DIST=installer/distribution-library.xml
+          fi
+          productbuild --distribution $DIST --package-path pkg "out/WaveCMI-$VER-macOS.pkg"
           cp INSTALL.md docs/WaveCMI_Manual.pdf out/
           ls -la out
 
@@ -74,6 +80,7 @@ jobs:
           set -e
           sudo installer -pkg out/*.pkg -target /
           ls -d /Library/Audio/Plug-Ins/Components/WaveCMI.component /Library/Audio/Plug-Ins/VST3/WaveCMI.vst3 /Applications/WaveCMI.app
+          if [ -d library ]; then echo "library files installed: $(find "/Library/Application Support/Eric Tripper/WaveCMI/Library" -type f | wc -l)"; fi
 
       - name: auval (native + Rosetta)
         run: |
@@ -189,6 +196,7 @@ jobs:
           Copy-Item "build\WaveCMI_artefacts\Release\Standalone\WaveCMI.exe" out\
           Copy-Item INSTALL.md out\
           Copy-Item docs\WaveCMI_Manual.pdf out\
+          if (Test-Path library) { Copy-Item -Recurse library out\Library }
       - uses: actions/upload-artifact@v4
         with:
           name: WaveCMI-Windows

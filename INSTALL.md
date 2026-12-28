@@ -15,6 +15,11 @@
 Copy `WaveCMI.vst3` (the whole folder) to `C:\Program Files\Common Files\VST3`.
 `WaveCMI.exe` is the standalone application.
 
+## Built-in sample library (personal builds only)
+macOS: the .pkg installs it in `/Library/Application Support/Eric Tripper/WaveCMI/Library`.
+Windows: copy the `Library` folder of the zip to `C:\ProgramData\Eric Tripper\WaveCMI\Library`.
+The sounds then appear on Page 2 > LIBRARY.
+
 ## Your files
 Sample library: `Documents/TripperMusic/WaveCMI/Library`. On Page 2 > LIBRARY, click [ IMPORT FOLDER ]
 and choose a folder of samples once: each sub-folder becomes a category, and the sounds are then

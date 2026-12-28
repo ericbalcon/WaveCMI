@@ -82,23 +82,45 @@ void WaveCMIEditor::sendAudioFile(const juce::File& f, bool fromLibrary) {
     o->setProperty("b64", WaveCMIProcessor::int16ToB64(m.data(), m.size())); emit("audioData", juce::var(o));
 }
 
-// Library: one category per sub-folder of Documents/TripperMusic/WaveCMI/Library (loose files go to GENERAL).
+// Built-in library installed with the plugin (personal builds ship samples there; the public build ships none).
+static juce::File builtinLibraryDir() {
+#if JUCE_MAC
+    return juce::File("/Library/Application Support/Eric Tripper/WaveCMI/Library");
+#else
+    return juce::File::getSpecialLocation(juce::File::commonApplicationDataDirectory).getChildFile("Eric Tripper").getChildFile("WaveCMI").getChildFile("Library");
+#endif
+}
+juce::Array<juce::File> WaveCMIEditor::libraryDirs() const {
+    juce::Array<juce::File> a; a.add(libraryDir());
+    auto b = builtinLibraryDir(); if (b.isDirectory()) a.add(b);
+    return a;
+}
+
+// Library: one category per sub-folder of the library folders (loose files go to GENERAL). Same-named categories are merged.
 void WaveCMIEditor::sendLibrary(const juce::String& msg) {
-    auto root = libraryDir();
-    juce::Array<juce::var> cats;
-    auto addCat = [&cats](const juce::String& name, juce::Array<juce::File> files) {
-        juce::StringArray names;
-        for (auto& f : files) if (isAudioFile(f) && !hiddenName(f.getFileName())) names.add(f.getFileName());
-        if (names.isEmpty()) return;
-        names.sortNatural();
-        juce::Array<juce::var> arr; for (auto& n : names) arr.add(n);
-        auto* c = new juce::DynamicObject(); c->setProperty("name", name); c->setProperty("files", arr); cats.add(juce::var(c));
+    std::map<juce::String, juce::StringArray> byCat;
+    juce::StringArray order;
+    auto add = [&](const juce::String& cat, const juce::Array<juce::File>& files) {
+        for (auto& f : files) {
+            if (!isAudioFile(f) || hiddenName(f.getFileName()) || f.getFullPathName().contains("__MACOSX")) continue;
+            if (!byCat.count(cat)) order.add(cat);
+            byCat[cat].addIfNotAlreadyThere(f.getFileName());
+        }
     };
-    auto dirs = root.findChildFiles(juce::File::findDirectories, false);
-    std::sort(dirs.begin(), dirs.end(), [](const juce::File& a, const juce::File& b) { return a.getFileName().compareNatural(b.getFileName()) < 0; });
-    for (auto& d : dirs) if (!hiddenName(d.getFileName())) addCat(d.getFileName(), d.findChildFiles(juce::File::findFiles, true));
-    addCat("GENERAL", root.findChildFiles(juce::File::findFiles, false));
-    auto* o = new juce::DynamicObject(); o->setProperty("cats", cats); o->setProperty("path", root.getFullPathName());
+    for (auto& root : libraryDirs()) {
+        for (auto& d : root.findChildFiles(juce::File::findDirectories, false))
+            if (!hiddenName(d.getFileName())) add(d.getFileName(), d.findChildFiles(juce::File::findFiles, true));
+        add("GENERAL", root.findChildFiles(juce::File::findFiles, false));
+    }
+    order.sortNatural();
+    if (order.contains("GENERAL")) { order.removeString("GENERAL"); order.add("GENERAL"); }
+    juce::Array<juce::var> cats;
+    for (auto& c : order) {
+        auto names = byCat[c]; names.sortNatural();
+        juce::Array<juce::var> arr; for (auto& n : names) arr.add(n);
+        auto* o = new juce::DynamicObject(); o->setProperty("name", c); o->setProperty("files", arr); cats.add(juce::var(o));
+    }
+    auto* o = new juce::DynamicObject(); o->setProperty("cats", cats); o->setProperty("path", libraryDir().getFullPathName());
     if (msg.isNotEmpty()) o->setProperty("msg", msg);
     emit("libList", juce::var(o));
 }
@@ -217,10 +239,13 @@ void WaveCMIEditor::handle(const juce::String& id, const juce::var& v) {
     else if (id == "libLoad") {
         auto root = libraryDir(); auto cat = v["cat"].toString(), file = v["file"].toString();
         if (file.containsAnyOf("/\\") || file.contains("..") || cat.containsAnyOf("/\\") || cat.contains("..")) return;
-        juce::File f;
-        if (cat == "GENERAL" && root.getChildFile(file).existsAsFile()) f = root.getChildFile(file);
-        else for (auto& a : root.getChildFile(cat).findChildFiles(juce::File::findFiles, true, file)) { f = a; break; }
-        if (f.existsAsFile() && f.isAChildOf(root)) sendAudioFile(f, true);
+        juce::ignoreUnused(root);
+        for (auto& dir : libraryDirs()) {
+            juce::File f;
+            if (cat == "GENERAL" && dir.getChildFile(file).existsAsFile()) f = dir.getChildFile(file);
+            else for (auto& a : dir.getChildFile(cat).findChildFiles(juce::File::findFiles, true, file)) { f = a; break; }
+            if (f.existsAsFile() && f.isAChildOf(dir)) { sendAudioFile(f, true); break; }
+        }
     }
     else if (id == "libOpen") libraryDir().startAsProcess();
     else if (id == "libImport") {

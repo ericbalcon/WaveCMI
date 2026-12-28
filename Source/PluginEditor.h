@@ -26,6 +26,7 @@ private:
     void applyScale(int idx);
     juce::File presetDir() const;
     juce::File libraryDir() const;
+    juce::Array<juce::File> libraryDirs() const;
     void sendAudioFile(const juce::File& f, bool fromLibrary);
     void sendLibrary(const juce::String& msg);
     juce::File dataDir() const;
