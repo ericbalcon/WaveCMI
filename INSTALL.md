@@ -16,5 +16,8 @@ Copy `WaveCMI.vst3` (the whole folder) to `C:\Program Files\Common Files\VST3`.
 `WaveCMI.exe` is the standalone application.
 
 ## Your files
+Sample library: `Documents/TripperMusic/WaveCMI/Library`. On Page 2 > LIBRARY, click [ IMPORT FOLDER ]
+and choose a folder of samples once: each sub-folder becomes a category, and the sounds are then
+available in every project.
 Presets: `Documents/TripperMusic/WaveCMI/Presets`. If the interface shows a red error bar, the
 message is also written to `Documents/TripperMusic/WaveCMI/ui-errors.txt`.

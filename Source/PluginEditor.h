@@ -25,6 +25,9 @@ private:
     void sendAllParams(bool onlyChanged);
     void applyScale(int idx);
     juce::File presetDir() const;
+    juce::File libraryDir() const;
+    void sendAudioFile(const juce::File& f, bool fromLibrary);
+    void sendLibrary(const juce::String& msg);
     juce::File dataDir() const;
     std::optional<juce::WebBrowserComponent::Resource> getResource(const juce::String& url);
     JUCE_DECLARE_NON_COPYABLE_WITH_LEAK_DETECTOR(WaveCMIEditor)

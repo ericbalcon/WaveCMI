@@ -12,13 +12,14 @@ never from Web Audio (Web Audio in a WebView bypasses the DAW track and bounces)
   (root, key range, channels, sample rate, loop points) live in the plugin state.
 - `Source/PluginEditor.cpp`: JUCE WebBrowserComponent bridge. UI -> native events: hello, uiState,
   param, rp, pcm, note, panic, seq, transport, patch, preset*, exportFile, importFile, loadAudio,
-  recArm, recStop, uiScale, uiError. Native -> UI: restore, params, st, presetList, presetData,
-  importData, audioData, recData.
+  recArm, recStop, uiScale, uiError, libScan, libLoad, libImport, libOpen. Native -> UI: restore, params, st,
+  presetList, presetData, importData, audioData (lib flag for library loads), recData, libList.
 - The UI sends nothing until it has received `restore` (answer to `hello`), so a project's state is
   never overwritten by UI defaults. getStateInformation saves params, structural values, each
   register's PCM, the sequencer events and the UI JSON, so a project plays without opening the editor.
 - `resources/`: factory register audio, so a fresh instance plays before the editor is opened.
-- Presets: `Documents/TripperMusic/WaveCMI/Presets/<name>.cmi` (JSON). UI errors are appended to
+- Presets: `Documents/TripperMusic/WaveCMI/Presets/<name>.cmi` (JSON). Sample library: `Documents/TripperMusic/WaveCMI/Library/<category>/*.wav`
+  (Page 2 > LIBRARY; [ IMPORT FOLDER ] copies a folder in). Never commit third-party samples to this public repo. UI errors are appended to
   `Documents/TripperMusic/WaveCMI/ui-errors.txt`.
 
 ## macOS / AU checklist (Eric's Mac: Intel, macOS Catalina 10.15.7)

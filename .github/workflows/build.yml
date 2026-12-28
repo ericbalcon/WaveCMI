@@ -66,6 +66,7 @@ jobs:
           pkgbuild --root pkg/vst3 --component-plist pkg/vst3.plist --identifier com.erictripper.wavecmi.vst3 --version $VER --install-location /Library/Audio/Plug-Ins/VST3 pkg/vst3.pkg
           pkgbuild --root pkg/app --component-plist pkg/app.plist --identifier com.erictripper.wavecmi.app --version $VER --install-location /Applications pkg/app.pkg
           productbuild --distribution installer/distribution.xml --package-path pkg "out/WaveCMI-$VER-macOS.pkg"
+          cp INSTALL.md docs/WaveCMI_Manual.pdf out/
           ls -la out
 
       - name: Install the pkg
@@ -187,6 +188,7 @@ jobs:
           Copy-Item -Recurse "build\WaveCMI_artefacts\Release\VST3\WaveCMI.vst3" out\
           Copy-Item "build\WaveCMI_artefacts\Release\Standalone\WaveCMI.exe" out\
           Copy-Item INSTALL.md out\
+          Copy-Item docs\WaveCMI_Manual.pdf out\
       - uses: actions/upload-artifact@v4
         with:
           name: WaveCMI-Windows
@@ -203,6 +205,7 @@ jobs:
       - uses: actions/download-artifact@v4
       - name: Zip
         run: |
+          rm -f WaveCMI-macOS/standalone.png
           cd WaveCMI-macOS && zip -r ../WaveCMI-macOS.zip . && cd ..
           cd WaveCMI-Windows && zip -r ../WaveCMI-Windows.zip . && cd ..
       - uses: softprops/action-gh-release@v2

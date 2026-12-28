@@ -14,7 +14,7 @@ WaveCMIEditor::WaveCMIEditor(WaveCMIProcessor& p) : AudioProcessorEditor(p), pro
                .withWinWebView2Options(Opt::WinWebView2{}.withUserDataFolder(juce::File::getSpecialLocation(juce::File::tempDirectory).getChildFile("WaveCMI_WebView2")));
 #endif
     const char* events[] = {"hello", "uiState", "param", "rp", "pcm", "note", "panic", "seq", "transport", "patch", "presetList", "presetSave",
-                            "presetLoad", "presetDelete", "exportFile", "importFile", "loadAudio", "recArm", "recStop", "uiScale", "uiError"};
+                            "presetLoad", "presetDelete", "exportFile", "importFile", "loadAudio", "recArm", "recStop", "uiScale", "uiError", "libScan", "libLoad", "libImport", "libOpen"};
     for (auto* e : events) {
         juce::String id(e);
         opts = opts.withEventListener(id, [this, id](const juce::var& v) { handle(id, v); });
@@ -58,6 +58,75 @@ juce::File WaveCMIEditor::dataDir() const {
     auto d = juce::File::getSpecialLocation(juce::File::userDocumentsDirectory).getChildFile("TripperMusic").getChildFile("WaveCMI");
     d.createDirectory(); return d;
 }
+juce::File WaveCMIEditor::libraryDir() const { auto d = dataDir().getChildFile("Library"); d.createDirectory(); return d; }
+
+static const char* AUDIO_EXT = "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.caf";
+static bool hiddenName(const juce::String& n) { return n.startsWithChar('.') || n.startsWith("__"); }
+static bool isAudioFile(const juce::File& f) {
+    auto e = f.getFileExtension().toLowerCase();
+    return e == ".wav" || e == ".aif" || e == ".aiff" || e == ".flac" || e == ".mp3" || e == ".ogg" || e == ".m4a" || e == ".caf";
+}
+
+// Reads an audio file, mixes to mono, normalises and sends it to the UI ("audioData").
+void WaveCMIEditor::sendAudioFile(const juce::File& f, bool fromLibrary) {
+    juce::AudioFormatManager fm; fm.registerBasicFormats();
+    std::unique_ptr<juce::AudioFormatReader> rd(fm.createReaderFor(f)); if (!rd) return;
+    auto n = (int)std::min<juce::int64>(rd->lengthInSamples, (juce::int64)(rd->sampleRate * 600));
+    if (n <= 0) return;
+    juce::AudioBuffer<float> b((int)rd->numChannels, n); rd->read(&b, 0, n, 0, true, true);
+    std::vector<float> m((size_t)n, 0.f); float pk = 0;
+    for (int c = 0; c < b.getNumChannels(); ++c) for (int i = 0; i < n; ++i) m[(size_t)i] += b.getSample(c, i) / (float)b.getNumChannels();
+    for (auto x : m) pk = std::max(pk, std::abs(x)); if (pk > 0) for (auto& x : m) x *= 0.95f / pk;
+    auto* o = new juce::DynamicObject(); o->setProperty("name", f.getFileNameWithoutExtension()); o->setProperty("sr", rd->sampleRate);
+    o->setProperty("lib", fromLibrary);
+    o->setProperty("b64", WaveCMIProcessor::int16ToB64(m.data(), m.size())); emit("audioData", juce::var(o));
+}
+
+// Library: one category per sub-folder of Documents/TripperMusic/WaveCMI/Library (loose files go to GENERAL).
+void WaveCMIEditor::sendLibrary(const juce::String& msg) {
+    auto root = libraryDir();
+    juce::Array<juce::var> cats;
+    auto addCat = [&cats](const juce::String& name, juce::Array<juce::File> files) {
+        juce::StringArray names;
+        for (auto& f : files) if (isAudioFile(f) && !hiddenName(f.getFileName())) names.add(f.getFileName());
+        if (names.isEmpty()) return;
+        names.sortNatural();
+        juce::Array<juce::var> arr; for (auto& n : names) arr.add(n);
+        auto* c = new juce::DynamicObject(); c->setProperty("name", name); c->setProperty("files", arr); cats.add(juce::var(c));
+    };
+    auto dirs = root.findChildFiles(juce::File::findDirectories, false);
+    std::sort(dirs.begin(), dirs.end(), [](const juce::File& a, const juce::File& b) { return a.getFileName().compareNatural(b.getFileName()) < 0; });
+    for (auto& d : dirs) if (!hiddenName(d.getFileName())) addCat(d.getFileName(), d.findChildFiles(juce::File::findFiles, true));
+    addCat("GENERAL", root.findChildFiles(juce::File::findFiles, false));
+    auto* o = new juce::DynamicObject(); o->setProperty("cats", cats); o->setProperty("path", root.getFullPathName());
+    if (msg.isNotEmpty()) o->setProperty("msg", msg);
+    emit("libList", juce::var(o));
+}
+
+// Copies a chosen folder into the library: its sub-folders become categories; files directly inside it form a category named after it.
+static int importIntoLibrary(const juce::File& src, const juce::File& lib) {
+    int count = 0;
+    juce::Array<juce::File> loose;
+    for (auto& f : src.findChildFiles(juce::File::findFilesAndDirectories, false)) {
+        if (hiddenName(f.getFileName())) continue;
+        if (f.isDirectory()) {
+            auto dst = lib.getChildFile(f.getFileName());
+            for (auto& a : f.findChildFiles(juce::File::findFiles, true)) {
+                if (!isAudioFile(a) || hiddenName(a.getFileName())) continue;
+                auto rel = a.getRelativePathFrom(f);
+                if (rel.contains("__MACOSX")) continue;
+                auto t = dst.getChildFile(rel); t.getParentDirectory().createDirectory();
+                if (a.copyFileTo(t)) ++count;
+            }
+        } else if (isAudioFile(f)) loose.add(f);
+    }
+    if (!loose.isEmpty()) {
+        auto dst = lib.getChildFile(src.getFileName()); dst.createDirectory();
+        for (auto& f : loose) if (f.copyFileTo(dst.getChildFile(f.getFileName()))) ++count;
+    }
+    return count;
+}
+
 juce::File WaveCMIEditor::presetDir() const { auto d = dataDir().getChildFile("Presets"); d.createDirectory(); return d; }
 
 void WaveCMIEditor::emit(const juce::String& id, const juce::var& obj) { if (web) web->emitEventIfBrowserIsVisible(id, obj); }
@@ -140,20 +209,32 @@ void WaveCMIEditor::handle(const juce::String& id, const juce::var& v) {
                              [this](const juce::FileChooser& fc) { auto f = fc.getResult(); if (f.existsAsFile()) emit("importData", obj1("data", f.loadFileAsString())); });
     }
     else if (id == "loadAudio") {
-        chooser = std::make_unique<juce::FileChooser>("Load audio files", juce::File::getSpecialLocation(juce::File::userMusicDirectory), "*.wav;*.aif;*.aiff;*.flac;*.mp3;*.ogg;*.m4a;*.caf");
+        chooser = std::make_unique<juce::FileChooser>("Load audio files", juce::File::getSpecialLocation(juce::File::userMusicDirectory), AUDIO_EXT);
         chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectFiles | juce::FileBrowserComponent::canSelectMultipleItems,
-            [this](const juce::FileChooser& fc) {
-                juce::AudioFormatManager fm; fm.registerBasicFormats();
-                for (auto& f : fc.getResults()) {
-                    std::unique_ptr<juce::AudioFormatReader> rd(fm.createReaderFor(f)); if (!rd) continue;
-                    auto n = (int)std::min<juce::int64>(rd->lengthInSamples, (juce::int64)(rd->sampleRate * 600));
-                    juce::AudioBuffer<float> b((int)rd->numChannels, n); rd->read(&b, 0, n, 0, true, true);
-                    std::vector<float> m((size_t)n, 0.f); float pk = 0;
-                    for (int c = 0; c < b.getNumChannels(); ++c) for (int i = 0; i < n; ++i) m[(size_t)i] += b.getSample(c, i) / (float)b.getNumChannels();
-                    for (auto x : m) pk = std::max(pk, std::abs(x)); if (pk > 0) for (auto& x : m) x *= 0.95f / pk;
-                    auto* o = new juce::DynamicObject(); o->setProperty("name", f.getFileNameWithoutExtension()); o->setProperty("sr", rd->sampleRate);
-                    o->setProperty("b64", WaveCMIProcessor::int16ToB64(m.data(), m.size())); emit("audioData", juce::var(o));
-                }
+            [this](const juce::FileChooser& fc) { for (auto& f : fc.getResults()) sendAudioFile(f, false); });
+    }
+    else if (id == "libScan") sendLibrary({});
+    else if (id == "libLoad") {
+        auto root = libraryDir(); auto cat = v["cat"].toString(), file = v["file"].toString();
+        if (file.containsAnyOf("/\\") || file.contains("..") || cat.containsAnyOf("/\\") || cat.contains("..")) return;
+        juce::File f;
+        if (cat == "GENERAL" && root.getChildFile(file).existsAsFile()) f = root.getChildFile(file);
+        else for (auto& a : root.getChildFile(cat).findChildFiles(juce::File::findFiles, true, file)) { f = a; break; }
+        if (f.existsAsFile() && f.isAChildOf(root)) sendAudioFile(f, true);
+    }
+    else if (id == "libOpen") libraryDir().startAsProcess();
+    else if (id == "libImport") {
+        chooser = std::make_unique<juce::FileChooser>("Choose a folder of samples to add to the WaveCMI library", juce::File::getSpecialLocation(juce::File::userHomeDirectory));
+        juce::Component::SafePointer<WaveCMIEditor> safe(this);
+        chooser->launchAsync(juce::FileBrowserComponent::openMode | juce::FileBrowserComponent::canSelectDirectories,
+            [safe](const juce::FileChooser& fc) {
+                if (safe == nullptr) return;
+                auto src = fc.getResult(); auto lib = safe->libraryDir();
+                if (!src.isDirectory()) { safe->sendLibrary({}); return; }
+                juce::Thread::launch([safe, src, lib] {
+                    const int n = importIntoLibrary(src, lib);
+                    juce::MessageManager::callAsync([safe, n] { if (safe != nullptr) safe->sendLibrary("LIBRARY: " + juce::String(n) + " FILES ADDED"); });
+                });
             });
     }
     else if (id == "recArm") proc.recArm((double)v["thr"]);
